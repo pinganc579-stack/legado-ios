@@ -1233,7 +1233,7 @@
 				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				MARKETING_VERSION = 0.1.29;
 				OTHER_LDFLAGS = "$(inherited) -lsqlite3 -lc++ -framework CoreML";
-				PRODUCT_BUNDLE_IDENTIFIER = com.epiboly.legado;
+				PRODUCT_BUNDLE_IDENTIFIER = com.epiboly.legado.fix;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SUPPORTS_MACCATALYST = NO;
@@ -1254,7 +1254,7 @@
 				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				MARKETING_VERSION = 0.1.29;
 				OTHER_LDFLAGS = "$(inherited) -lsqlite3 -lc++ -framework CoreML";
-				PRODUCT_BUNDLE_IDENTIFIER = com.epiboly.legado;
+				PRODUCT_BUNDLE_IDENTIFIER = com.epiboly.legado.fix;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SUPPORTS_MACCATALYST = NO;

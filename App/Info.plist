@@ -29,7 +29,7 @@
 		<string>zh-Hans</string>
 	</array>
 	<key>CFBundleDisplayName</key>
-	<string>小浣熊阅读</string>
+	<string>小浣熊修复版</string>
 	<key>CFBundleDocumentTypes</key>
 	<array>
 		<dict>
@@ -101,7 +101,7 @@
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>小浣熊阅读</string>
+	<string>小浣熊修复版</string>
 	<key>CFBundlePackageType</key>
 	<string>$(PRODUCT_BUNDLE_PACKAGE_TYPE)</string>
 	<key>CFBundleShortVersionString</key>

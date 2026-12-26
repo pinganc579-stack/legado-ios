@@ -50,7 +50,11 @@ public actor LocalFileService {
     }
 
     public func importFile(from source: URL, reserving reservedNames: Set<String> = []) throws -> URL {
-        guard LocalBookService.supports(source) else { throw LocalBookError.unsupportedFormat }
+        // Files shared from other apps may lack an extension; sniff the
+        // header (PK zip container = epub, otherwise plain text) and give
+        // the stored copy a proper extension.
+        let sniffedExtension: String? = LocalBookService.supports(source) ? nil : Self.sniffedBookExtension(at: source)
+        guard LocalBookService.supports(source) || sniffedExtension != nil else { throw LocalBookError.unsupportedFormat }
         var coordinationError: NSError?
         var result: Result<URL, Error>?
         NSFileCoordinator().coordinate(readingItemAt: source, options: [], error: &coordinationError) { readableURL in
@@ -63,10 +67,13 @@ public actor LocalFileService {
                 let occupiedNames = Set(try FileManager.default.contentsOfDirectory(atPath: directory.path).map { $0.lowercased() })
                     .union(reservedNames.map { $0.lowercased() })
                 let stem = source.deletingPathExtension().lastPathComponent
-                var target = directory.appendingPathComponent(source.lastPathComponent)
+                let effectiveExtension = sniffedExtension ?? source.pathExtension
+                var target = sniffedExtension == nil
+                    ? directory.appendingPathComponent(source.lastPathComponent)
+                    : directory.appendingPathComponent("\(stem).\(effectiveExtension)")
                 var suffix = 2
                 while occupiedNames.contains(target.lastPathComponent.lowercased()) || FileManager.default.fileExists(atPath: target.path) {
-                    target = directory.appendingPathComponent("\(stem) (\(suffix)).\(source.pathExtension)")
+                    target = directory.appendingPathComponent("\(stem) (\(suffix)).\(effectiveExtension)")
                     suffix += 1
                 }
                 try FileManager.default.copyItem(at: readableURL, to: target)
@@ -76,6 +83,16 @@ public actor LocalFileService {
         if let coordinationError { throw coordinationError }
         guard let result else { throw LocalFileError.missingFile }
         return try result.get()
+    }
+
+    private static func sniffedBookExtension(at url: URL) -> String? {
+        let scoped = url.startAccessingSecurityScopedResource()
+        defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+        guard let handle = try? FileHandle(forReadingFrom: url),
+              let head = try? handle.read(upToCount: 4), head.count >= 2 else { return nil }
+        try? handle.close()
+        if head.starts(with: [0x50, 0x4B]) { return "epub" } // PK zip container
+        return "txt"
     }
 
     public func rename(_ source: URL, to name: String, reserving reservedNames: Set<String> = []) throws -> URL {

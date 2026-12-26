@@ -105,7 +105,11 @@ public enum IncomingURLRoute: Sendable, Equatable {
             case "txt":
                 return isBookSourceTextFile(at: url) ? .bookSource : .localBook
             default:
-                return .bookSource
+                // Share sheets (e.g. Telegram) often hand over temp files
+                // without an extension. Sniff the content instead of
+                // assuming a book source: JSON book-source documents stay
+                // book sources, everything else is a local book.
+                return isBookSourceTextFile(at: url) ? .bookSource : .localBook
             }
         }
         if RuleImportInput.isDeepLink(url, for: "replaceRule") {
